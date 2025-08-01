@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Closetify",
+    "slug": "closetify",
+    "version": "1.0.0",
+    "sdkVersion": "53.0.0",
+    "platforms": ["android", "ios", "web"],
+    "jsEngine": "hermes",
+    "android": {
+      "package": "com.anonymous.closetify"
+    },
+    "plugins": [
+      "expo-font"
+    ],
+    "assetBundlePatterns": ["**/*"],
+    "orientation": "portrait"
+  }
+}
