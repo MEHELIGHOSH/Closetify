@@ -23,7 +23,7 @@ const SignupForm = ({ navigation }) => {
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             console.log("Signup success:", userCredential.user.email);
-            navigation.navigate('Explore'); // 👈 update name if route is different
+            navigation.navigate('Explore');
         } catch (error) {
             console.error("Signup failed:", error.message);
         }

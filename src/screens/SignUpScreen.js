@@ -6,13 +6,10 @@ import {
     Image,
     StyleSheet
 } from 'react-native';
-
 // Figma assets to import (update with your paths/names)
 import closetify_logo from '../../assets/closetify_logo.png';
 import signup_google_btn from '../../assets/signup_with_google.png';
 import signup_email_btn from '../../assets/signup_with_email.png';
-import { auth } from '../../firebaseConfig';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { useNavigation } from '@react-navigation/native';
 const SignupScreen = () => {
     const navigation = useNavigation();
