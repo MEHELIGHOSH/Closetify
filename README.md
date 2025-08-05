@@ -22,13 +22,19 @@ Closetify is a virtual try-on app that lets users explore and experiment with ou
 
 ---
 
-## 📁 Folder Structure
+## 🛠️ Tech Stack
 
-```bash
-.
-├── components/        # Shared UI components (e.g., Footer, Background)
-├── screens/           # App screens like SignupScreen.js, Explore.js
-├── assets/            # Static assets (images, icons, etc.)
-├── App.js             # Entry point for the app
-├── app.json           # Expo config
-└── ...
+- **Expo** (React Native)
+- **Tailwind CSS** (via NativeWind)
+- **Google Fonts**
+- **React Navigation**
+- **Custom Components**
+
+---
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js & npm installed
+- Expo CLI (no need to install globally if using `npx`)
+- Android/iOS emulator or physical device with Expo Go app
