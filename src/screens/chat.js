@@ -15,8 +15,9 @@ import {
 import { captureRef } from 'react-native-view-shot';
 import * as MediaLibrary from 'expo-media-library';
 import Footer from '../components/Footer';
-import axios from 'axios';
-
+import api from '../api';
+import * as ImagePicker from 'expo-image-picker';
+import { auth } from '../../firebaseConfig';
 // Import your Figma-exported image buttons
 import save_look_btn_img from '../../assets/save_look_btn.png';         // Update path & filename
 import generate_new_look_btn_img from '../../assets/generate_new_look_btn.png'; // Update path & filename
@@ -34,14 +35,99 @@ const ChatScreen = ({ navigation }) => {
     const chatViewRef = useRef();
     const flatListRef = useRef(null);
 
-    const handleSend = () => {
+    const handleSend = async () => {
         if (input.trim() === '') return;
-        const newMsg = { id: Date.now().toString(), text: input, sender: 'user' };
-        setMessages((prev) => [...prev, newMsg]);
+
+        const newUserMsg = { id: Date.now().toString(), text: input, sender: 'user' };
+        setMessages(prev => [...prev, newUserMsg]);
         setInput('');
+
+        try {
+            const formattedMessages = messages.map(msg => ({
+                role: msg.sender === 'user' ? 'user' : 'assistant',
+                parts: [{ text: msg.text }]
+            }));
+
+            // Add the latest user message
+            formattedMessages.push({
+                role: 'user',
+                parts: [{ text: input }]
+            });
+
+            const response = await api.post('/ai-chat/generate-outfit', {
+                messages: formattedMessages,
+            });
+
+            const botReplyText = response.data.outfitSuggestion || 'Sorry, no suggestion available';
+
+            const botMsg = {
+                id: (Date.now() + 1).toString(),
+                text: botReplyText,
+                sender: 'bot',
+            };
+
+            setMessages(prev => [...prev, botMsg]);
+        } catch (error) {
+            console.error('Error generating outfit:', error);
+
+            // Show backend error message if available
+            if (error.response && error.response.data && error.response.data.error) {
+                alert('Error: ' + error.response.data.error);
+            } else {
+                alert('Error connecting to AI service. Please try again later.');
+            }
+            const errorBotMsg = {
+                id: (Date.now() + 2).toString(),
+                text: 'Error connecting to AI service. Please try again later.',
+                sender: 'bot',
+            };
+            setMessages(prev => [...prev, errorBotMsg]);
+        }
+
         setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
     };
+    const handlePickImageAndUpload = async () => {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== 'granted') {
+            alert('Permission denied for media library.');
+            return;
+        }
+        let result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            allowsEditing: true,
+            quality: 1,
+        });
+        if (result.cancelled || !result.assets || result.assets.length === 0) return;
 
+        const localUri = result.assets[0].uri;
+        const filename = localUri.split('/').pop();
+        const match = filename.match(/\.(\w+)$/);
+        const type = match ? `image/${match[1]}` : `image`;
+
+        const formData = new FormData();
+        formData.append('image', { uri: localUri, name: filename, type });
+
+        try {
+            const user = auth.currentUser;
+            if (!user) {
+                alert('User not logged in');
+                return;
+            }
+            const idToken = await user.getIdToken();
+
+            const response = await api.post('/ai-chat/upload', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                    Authorization: `Bearer ${idToken}`,
+                },
+            });
+            alert('Image uploaded successfully!');
+            console.log('Upload response:', response.data);
+        } catch (error) {
+            alert('Image upload failed');
+            console.error(error);
+        }
+    };
     const renderItem = ({ item }) => (
         <View
             style={[
@@ -132,12 +218,10 @@ const ChatScreen = ({ navigation }) => {
                         resizeMode="contain"
                     />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={handleGenerateNewLook} style={styles.imgBtn}>
-                    <Image
-                        source={generate_new_look_btn_img}
-                        style={[styles.buttonImage, { borderColor: '#ff7d75' }]}
-                        resizeMode="contain"
-                    />
+                <TouchableOpacity onPress={handlePickImageAndUpload} style={styles.imgBtn}>
+                    <Text style={{ color: '#ff7d75', fontWeight: 'bold', fontSize: 16 }}>
+                        Upload Image
+                    </Text>
                 </TouchableOpacity>
             </View>
 

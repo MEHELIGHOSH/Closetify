@@ -9,7 +9,7 @@ import Explore from './src/screens/Explore';
 import SignupForm from './src/screens/SignupForm';
 import LoginScreen from './src/screens/LoginScreen';
 import Welcome from './src/screens/Welcome';
-
+import ChatScreen from './src/screens/chat';
 const Stack = createNativeStackNavigator();
 
 export default function App() {
@@ -21,6 +21,7 @@ export default function App() {
                 <Stack.Screen name="Signup" component={SignupScreen} />
                 <Stack.Screen name="SignupForm" component={SignupForm} />
                 <Stack.Screen name="Explore" component={Explore} />
+                <Stack.Screen name="Chat" component={ChatScreen} />
             </Stack.Navigator>
         </NavigationContainer>
     );
