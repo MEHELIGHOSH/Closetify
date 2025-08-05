@@ -14,15 +14,25 @@ import username_icon from '../../assets/username_icon.png';
 import password_icon from '../../assets/password_icon.png';
 import login_button_img from '../../assets/login_button.png'; // Use the same image for consistency
 import { useNavigation } from '@react-navigation/native';
-
+import api from '../api';
 const SignupForm = ({ navigation }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
     const handleSignup = async () => {
         try {
+            // Create user with Firebase Authentication
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            console.log("Signup success:", userCredential.user.email);
+
+            // Get Firebase ID token
+            const idToken = await userCredential.user.getIdToken();
+
+            // Send ID token to your backend to register user
+            const response = await api.post('/auth/signup', { idToken });
+
+            console.log("Signup success:", response.data.message);
+
+            // Navigate after successful signup
             navigation.navigate('Explore');
         } catch (error) {
             console.error("Signup failed:", error.message);

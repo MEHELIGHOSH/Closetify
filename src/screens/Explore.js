@@ -22,7 +22,7 @@ const ExploreScreen = ({ navigation }) => {
             {/* Create an outfit button */}
             <TouchableOpacity
                 style={[styles.actionButton, { justifyContent: 'center' }]}
-                onPress={() => {/* handle create outfit */}}
+                onPress={() => navigation.navigate('Chat')}
             >
                 <Image source={dress_icon} style={styles.actionIcon} />
             </TouchableOpacity>

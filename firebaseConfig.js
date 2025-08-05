@@ -1,8 +1,6 @@
-// firebase.js or firebaseConfig.js
-
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { initializeAuth, getReactNativePersistence, getAuth, GoogleAuthProvider } from "firebase/auth";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getAuth, GoogleAuthProvider } from "firebase/auth";
+// No need to import AsyncStorage here
 
 const firebaseConfig = {
     apiKey: "AIzaSyCbNx-iC7hpVhJ3gNFAle8Er63H-h1uPho",
@@ -14,27 +12,10 @@ const firebaseConfig = {
     measurementId: "G-1C72C93P0B"
 };
 
-// Initialize Firebase (only if not already initialized)
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-// Initialize Auth (only if not already initialized)
-let auth;
-try {
-    auth = getAuth(app);
-} catch (e) {
-    auth = initializeAuth(app, {
-        persistence: getReactNativePersistence(AsyncStorage),
-    });
-}
-
-// If you want explicitly to use initializeAuth for React Native and control persistence:
-if (getAuth(app).persistence === undefined) {
-    auth = initializeAuth(app, {
-        persistence: getReactNativePersistence(AsyncStorage),
-    });
-} else {
-    auth = getAuth(app);
-}
+// Only THIS is needed for Expo Go:
+const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();
 

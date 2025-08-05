@@ -15,9 +15,8 @@ import login_button_img from '../../assets/login_button.png';
 import { signInWithPopup } from "firebase/auth";
 import { auth, provider } from "../../firebaseConfig";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import axios from "axios";
 import { useNavigation } from '@react-navigation/native';
-
+import api from '../api';
 
 const LoginScreen = () => {
     const [username, setUsername] = useState('');
@@ -29,8 +28,8 @@ const LoginScreen = () => {
             const idToken = await result.user.getIdToken();
 
             // Send ID token to backend for verification
-            const response = await axios.post(
-                "https://backend-auth-g8az.onrender.com/auth/login",
+            const response = await api.post(
+                "/auth/login",
                 { idToken },
                 { withCredentials: true }
             );

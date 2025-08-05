@@ -42,6 +42,4 @@ coverage/
 *.swp
 Thumbs.db
 
-# Optional: lock files (if you want to avoid platform conflicts)
-# yarn.lock
-# package-lock.json
+
